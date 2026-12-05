@@ -1,30 +1,70 @@
 # my · 个人写书流程
 
-这套东西不属于 oh-story 上游，是我自己的写书流程。上游更新不会动这里。
+这套东西完全自包含，不依赖 oh-story 上游的任何文件。就算把上游 `skills/` 整个删掉，这套照跑。
 
 ## 里面有什么
 
-- `skills/写书流程/` — 六步主流程（读档、对标、细纲、正文、五关、同步）
-- `agents/` — 四个专用审查助手（术语官、视角官、物证官、对标提炼官）
-- `hooks/check-rules.js` — 禁词、标点、字数自查
+```
+my/
+├── skills/写书流程/        ← 六步主流程
+│   ├── SKILL.md
+│   └── references/
+│       ├── 六步流程.md
+│       ├── 审查岗位.md
+│       └── 脚本清单.md
+├── agents/                 ← 四个审查助手
+│   ├── terms-checker.md    ← 术语官
+│   ├── pov-checker.md      ← 视角官
+│   ├── evidence-checker.md ← 物证官
+│   └── benchmark-miner.md  ← 对标提炼官
+├── hooks/
+│   └── check-rules.js      ← 我们的红线（禁词、标点、字数）
+└── scripts/                ← 五个校验脚本
+    ├── check-outline-copy.js
+    ├── check-ai-patterns.js
+    ├── check-degeneration.js
+    ├── normalize-punctuation.js
+    └── style-whitelist.js
+```
 
-## 下次开新书怎么用
+## 装进一本书要做什么
 
-1. 把 `skills/写书流程/` 复制到新项目 `.claude/skills/`
-2. 把 `agents/*.md` 复制到新项目 `.claude/agents/`
-3. 把 `hooks/check-rules.js` 复制到新项目 `.claude/hooks/`
-4. 在新书目录建 `对标配置.md`（照着本书的格式）
-5. 开跑
+```bash
+PROJ="你的书目录"
 
-## 依赖
+mkdir -p "$PROJ/.claude/skills" "$PROJ/.claude/agents" "$PROJ/.claude/hooks"
+cp -r my/skills/写书流程 "$PROJ/.claude/skills/"
+cp my/agents/*.md "$PROJ/.claude/agents/"
+cp my/hooks/check-rules.js "$PROJ/.claude/hooks/"
+```
 
-借用 oh-story 的脚本（`skills/story-long-write/scripts/` 下的 storyctl、check-outline-copy、check-ai-patterns 等），不复制，直接引用。上游更新脚本时自动受益。
+然后在书目录写一份 `对标配置.md`，照着 `我是修仙的，装逼打脸没错吧/对标配置.md` 的格式写。
 
-## 和上游的分界
+## 跑一章的完整命令
 
-| 用上游的 | 不用上游的 |
-|---|---|
-| 校验脚本 | 细纲格式 |
-| agent 权限模型 | 平台评分表 |
-| | 扫榜、题材模板 |
-| | 写作流程 |
+从仓库根目录跑：
+
+```bash
+node my/scripts/check-outline-copy.js --outline "书目录/大纲/细纲_第X章.md" "书目录/正文/第X章.md"
+node my/scripts/check-ai-patterns.js "书目录/正文/第X章.md"
+node my/scripts/normalize-punctuation.js --check "书目录/正文/第X章.md"
+node my/scripts/check-degeneration.js "书目录/正文/第X章.md"
+node my/hooks/check-rules.js "书目录/正文/第X章.md"
+```
+
+## 下次开新书带走什么
+
+**整个 `my/` 目录。** 复制过去，按上面三步装好，写一份对标配置，开跑。
+
+## 脚本来源
+
+`scripts/` 下的五个脚本来自 oh-story 工具集（MIT 许可证），已复制进本目录，**不引用外部路径**。这样：
+
+- 上游删除或移动文件，不影响我们
+- 上游更新脚本，我们不会自动变（需要手动同步）
+- 想改哪个脚本，直接改这里的副本
+
+## 版本
+
+- 写书流程 v1.0，2026-12-06
+- 基于《我是修仙的，装逼打脸没错吧》第 1–11 章的实战打磨
